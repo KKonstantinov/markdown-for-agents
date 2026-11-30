@@ -49,4 +49,12 @@ describe('table rules', () => {
         expect(markdown).toContain('| --- |');
         expect(markdown).toContain('| one |');
     });
+
+    it('converts a cell with a long run of spaces in linear time', () => {
+        // A backtracking regex over cell text takes seconds on this input.
+        const html = `<table><tr><td><pre>x${' '.repeat(100_000)}y</pre></td></tr></table>`;
+        const start = performance.now();
+        convert(html);
+        expect(performance.now() - start).toBeLessThan(500);
+    });
 });

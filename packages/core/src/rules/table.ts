@@ -1,5 +1,6 @@
 import type { Rule } from '../types.js';
 import type { Element } from 'domhandler';
+import { joinLines } from './util.js';
 
 /**
  * Built-in rules for HTML table elements.
@@ -53,12 +54,8 @@ export const tableRules: Rule[] = [
     {
         filter: ['th', 'td'],
         replacement: ({ convertChildren, node, siblingIndex }) => {
-            const content = convertChildren(node)
-                .trim()
-                .replaceAll('|', String.raw`\|`)
-                // A GFM cell is one line: each line break (and the indentation or
-                // blank lines around it) becomes a single space.
-                .replaceAll(/\s*\n\s*/g, ' ');
+            // A GFM cell is one line, so line breaks inside it become spaces.
+            const content = joinLines(convertChildren(node)).replaceAll('|', String.raw`\|`);
 
             // Add separator between cells (not before the first one)
             const prevSiblings = node.parent?.children.slice(0, siblingIndex) ?? [];

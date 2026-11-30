@@ -23,3 +23,15 @@ def longest_run(text: str, char: str) -> int:
         current = current + 1 if c == char else 0
         longest = max(longest, current)
     return longest
+
+
+def join_lines(text: str) -> str:
+    """Join multi-line text onto one line.
+
+    Each line break, together with the whitespace and blank lines around it,
+    becomes a single space. Whitespace inside a line is kept. Used where
+    Markdown allows only one line, such as link text and table cells.
+    Splitting keeps this linear; a regex like ``\\s*\\n\\s*`` backtracks
+    quadratically on long runs of spaces.
+    """
+    return " ".join(stripped for line in text.split("\n") if (stripped := line.strip()))

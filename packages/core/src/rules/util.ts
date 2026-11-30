@@ -37,3 +37,23 @@ export function longestRun(text: string, char: string): number {
     }
     return longest;
 }
+
+/**
+ * Joins multi-line text onto one line: each line break, together with the
+ * whitespace and blank lines around it, becomes a single space. Whitespace
+ * inside a line is kept.
+ *
+ * Used where Markdown allows only one line, such as link text and table cells.
+ * Splitting keeps this linear; a regex like `\s*\n\s*` backtracks
+ * quadratically on long runs of spaces.
+ *
+ * @param text - The text to join.
+ * @returns The text on a single line.
+ */
+export function joinLines(text: string): string {
+    return text
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line !== '')
+        .join(' ');
+}

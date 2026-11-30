@@ -1,3 +1,5 @@
+import time
+
 from markdown_for_agents import convert
 
 
@@ -131,3 +133,10 @@ class TestLinksEdgeCases:
     def test_does_not_resolve_absolute_http_urls(self):
         result = convert('<a href="https://other.com/page">Link</a>', base_url="https://example.com")
         assert "[Link](https://other.com/page)" in result.markdown
+
+    def test_converts_link_text_with_a_long_run_of_spaces_in_linear_time(self):
+        # A backtracking regex over link text takes seconds on this input.
+        html = f'<a href="/x"><pre>x{" " * 50_000}y</pre></a>'
+        start = time.perf_counter()
+        convert(html)
+        assert time.perf_counter() - start < 0.5

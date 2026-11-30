@@ -1,11 +1,10 @@
 from __future__ import annotations
 
-import re
 from urllib.parse import urljoin
 
 from .._types import Rule, RuleContext
 from ..dom.nodes import Text
-from .util import longest_run
+from .util import join_lines, longest_run
 
 inline_rules: list[Rule] = [
     Rule(
@@ -97,7 +96,7 @@ def _a_replacement(ctx: RuleContext) -> str | None:
     href = ctx.node.attribs.get("href", "")
     # Link text cannot span blocks: a link wrapping <div>s or <p>s (a "card")
     # keeps its text on one line, or the Markdown link breaks.
-    content = re.sub(r"\s*\n\s*", " ", ctx.convert_children(ctx.node).strip())
+    content = join_lines(ctx.convert_children(ctx.node))
     if not content:
         return None
 
