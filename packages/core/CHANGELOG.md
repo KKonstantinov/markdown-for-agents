@@ -1,5 +1,18 @@
 # markdown-for-agents
 
+## 1.4.1
+
+### Patch Changes
+
+- ec9e0af: Fix three conversion bugs, in both the TypeScript core and the Python package.
+    - Block elements with no Markdown syntax of their own (`<div>`, `<section>`, `<article>`, `<figure>`, `<dl>` and similar) now start their own block. Sibling blocks used to run together on one line, so `<div>A</div><div>B</div>` became `A B`. Inside links and table cells the
+      text stays on one line, so card links and GFM tables do not break.
+    - An element that renders nothing, such as an empty `<span>`, no longer removes the space between its neighbours. `<a href="#">Skip</a><span></span><span>All</span>` used to become `[Skip](#)All`.
+    - Content extraction keeps a `<header>` inside `<article>`, `<main>` or `<section>`, where it usually holds the article title, and still strips the page-level header. The title used to be dropped from most blog and news pages.
+
+- 8183cb9: Size code block fences and inline code delimiters to the content. A `<pre>` fence is now longer than any run of the fence character inside the block, and an inline `<code>` delimiter is longer than any backtick run inside the span, as CommonMark requires. Code that
+  contains its own fences or backtick runs used to close the delimiter early, which broke the rest of the Markdown.
+
 ## 1.4.0
 
 ### Minor Changes
