@@ -1,5 +1,13 @@
 # @markdown-for-agents/web
 
+## 1.3.6
+
+### Patch Changes
+
+- Updated dependencies [ec9e0af]
+- Updated dependencies [8183cb9]
+    - markdown-for-agents@1.4.1
+
 ## 1.3.5
 
 ### Patch Changes

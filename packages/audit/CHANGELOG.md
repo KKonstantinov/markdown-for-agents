@@ -1,5 +1,13 @@
 # @markdown-for-agents/audit
 
+## 1.2.7
+
+### Patch Changes
+
+- Updated dependencies [ec9e0af]
+- Updated dependencies [8183cb9]
+    - markdown-for-agents@1.4.1
+
 ## 1.2.6
 
 ### Patch Changes
