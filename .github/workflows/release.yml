@@ -51,3 +51,13 @@ jobs:
             - name: Publish to JSR
               if: steps.changesets.outputs.published == 'true' || github.event_name == 'workflow_dispatch'
               run: pnpm release:jsr
+            # Changesets creates one GitHub release per published package, and
+            # GitHub marks the last one created as "Latest". Point it back at the
+            # core package so the repo page doesn't headline a middleware release.
+            - name: Mark the newest core release as Latest
+              if: steps.changesets.outputs.published == 'true'
+              run: |
+                  tag=$(gh release list --limit 100 --json tagName --jq '[.[] | select(.tagName | startswith("markdown-for-agents@"))][0].tagName')
+                  if [ -n "$tag" ]; then gh release edit "$tag" --latest; fi
+              env:
+                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

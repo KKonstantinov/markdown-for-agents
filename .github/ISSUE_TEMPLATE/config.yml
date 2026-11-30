@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+    - name: Question or idea
+      url: https://github.com/KKonstantinov/markdown-for-agents/discussions
+      about: Ask how to do something or share an idea in Discussions.
+    - name: Security vulnerability
+      url: https://github.com/KKonstantinov/markdown-for-agents/security/advisories/new
+      about: Report security problems privately. Please do not open a public issue.
+    - name: Documentation
+      url: https://markdown-for-agents.vercel.app
+      about: Guides, options and the API reference.

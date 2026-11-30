@@ -1,0 +1,32 @@
+name: Feature request
+description: Suggest a new option, rule, middleware, or improvement
+labels: ['enhancement']
+body:
+    - type: textarea
+      id: problem
+      attributes:
+          label: What are you trying to do?
+          description: The problem or use case, not the solution. Example HTML or a URL helps a lot.
+      validations:
+          required: true
+
+    - type: textarea
+      id: proposal
+      attributes:
+          label: What would you like to happen?
+          description: How you would expect it to work, for example a new option or a different output.
+
+    - type: textarea
+      id: workaround
+      attributes:
+          label: Current workaround
+          description: Have you solved it with a custom rule or post-processing? If so, how?
+
+    - type: dropdown
+      id: contribute
+      attributes:
+          label: Would you like to work on this?
+          options:
+              - Yes, I can open a PR
+              - Maybe, with some guidance
+              - No

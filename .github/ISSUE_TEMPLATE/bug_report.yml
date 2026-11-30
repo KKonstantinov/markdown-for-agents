@@ -1,0 +1,82 @@
+name: Bug report
+description: Wrong Markdown output, a crash, or a middleware problem
+labels: ['bug']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for reporting. Most conversion bugs can be reproduced in the [playground](https://markdown-for-agents.vercel.app/playground), which is the quickest way to check that a small HTML snippet shows the problem.
+
+    - type: dropdown
+      id: package
+      attributes:
+          label: Package
+          options:
+              - markdown-for-agents (npm / JSR)
+              - markdown-for-agents (Python)
+              - '@markdown-for-agents/audit'
+              - '@markdown-for-agents/express'
+              - '@markdown-for-agents/fastify'
+              - '@markdown-for-agents/hono'
+              - '@markdown-for-agents/nextjs'
+              - '@markdown-for-agents/sveltekit'
+              - '@markdown-for-agents/web'
+      validations:
+          required: true
+
+    - type: input
+      id: version
+      attributes:
+          label: Package version
+          placeholder: 1.4.0
+      validations:
+          required: true
+
+    - type: input
+      id: runtime
+      attributes:
+          label: Runtime and version
+          description: Node.js, Bun, Deno, Cloudflare Workers, browser, or Python, with the version.
+          placeholder: Node.js 24.1.0
+      validations:
+          required: true
+
+    - type: textarea
+      id: input
+      attributes:
+          label: Input HTML
+          description: The smallest HTML that shows the problem, or the URL if it only happens on a specific page.
+          render: html
+      validations:
+          required: true
+
+    - type: textarea
+      id: options
+      attributes:
+          label: Options
+          description: The options passed to `convert()` or the middleware, if any.
+          render: ts
+          placeholder: "convert(html, { extract: true, baseUrl: 'https://example.com' })"
+
+    - type: textarea
+      id: actual
+      attributes:
+          label: Actual output
+          description: What you got. For a crash, paste the error and stack trace.
+          render: markdown
+      validations:
+          required: true
+
+    - type: textarea
+      id: expected
+      attributes:
+          label: Expected output
+          render: markdown
+      validations:
+          required: true
+
+    - type: textarea
+      id: context
+      attributes:
+          label: Anything else
+          description: Framework version for middleware issues, request headers, or anything else that helps.

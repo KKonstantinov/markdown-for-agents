@@ -2,6 +2,8 @@
 
 Thanks for your interest in contributing to `markdown-for-agents`. This document covers the development workflow, coding standards, and how to submit changes.
 
+By taking part in this project you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). To report a security problem, see [SECURITY.md](SECURITY.md) instead of opening an issue.
+
 ## Development Setup
 
 ### Prerequisites
@@ -231,7 +233,8 @@ If modifying the core pipeline (parser, walker, renderer):
     ```bash
     pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration
     ```
-5. Open a pull request with a clear description of the change
+5. If a published package changes, add a changeset with `pnpm changeset` and pick the bump type (patch, minor or major)
+6. Open a pull request with a clear description of the change
 
 ### Pull Request Guidelines
 

@@ -1,0 +1,359 @@
+<!doctype html>
+<!--
+    GitHub social preview (1280x640). Upload the PNG in repo Settings > General > Social preview.
+    Re-render after editing (macOS, from this directory):
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+        --force-device-scale-factor=1 --window-size=1280,640 --virtual-time-budget=8000 \
+        --screenshot="$PWD/social-preview.png" "file://$PWD/social-preview.html"
+-->
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>markdown-for-agents social preview</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=block"
+            rel="stylesheet"
+        />
+        <style>
+            :root {
+                --bg: #090d14;
+                --frame: #1d2430;
+                --panel: #0e131b;
+                --panel-head: #121822;
+                --line: #222a37;
+                --text: #dfe6ee;
+                --muted: #98a2b3;
+                --dim: #6b7686;
+                --blue: #7aa7ff;
+                --blue-soft: #a9c6ff;
+                --red: #ff7b72;
+                --red-bg: rgba(248, 81, 73, 0.12);
+                --red-border: rgba(248, 81, 73, 0.38);
+                --green: #56d364;
+                --green-bg: rgba(46, 160, 67, 0.14);
+                --green-border: rgba(63, 185, 80, 0.4);
+                --sans: 'Inter', system-ui, sans-serif;
+                --mono: 'JetBrains Mono', ui-monospace, monospace;
+            }
+
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            html,
+            body {
+                width: 1280px;
+                height: 640px;
+                overflow: hidden;
+                background: var(--bg);
+            }
+
+            .frame {
+                position: absolute;
+                inset: 10px;
+                border: 1px solid var(--frame);
+                border-radius: 18px;
+                overflow: hidden;
+                background:
+                    radial-gradient(ellipse 720px 300px at 50% -40px, rgba(56, 89, 180, 0.32), transparent 70%),
+                    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 40px 40px,
+                    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px) 0 0 / 40px 40px,
+                    #0b1019;
+            }
+
+            .hero {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding-top: 30px;
+                text-align: center;
+            }
+
+            .install {
+                display: flex;
+                gap: 14px;
+                align-items: center;
+                padding: 8px 22px;
+                border: 1px solid #2a3343;
+                border-radius: 999px;
+                background: rgba(16, 22, 32, 0.9);
+                color: #c9d1d9;
+                font: 500 15px/1.4 var(--mono);
+            }
+
+            .install .cmd {
+                color: var(--blue);
+            }
+
+            .install .sep {
+                width: 1px;
+                height: 16px;
+                background: #2f3a4b;
+            }
+
+            h1 {
+                margin-top: 18px;
+                color: #f8fafc;
+                font: 800 88px/1 var(--sans);
+                letter-spacing: -0.045em;
+            }
+
+            .tagline {
+                margin-top: 14px;
+                color: var(--muted);
+                font: 500 27px/1.25 var(--sans);
+                letter-spacing: -0.01em;
+            }
+
+            .tagline .html {
+                color: var(--red);
+            }
+
+            .tagline .md {
+                color: var(--green);
+            }
+
+            .compare {
+                position: absolute;
+                top: 252px;
+                right: 38px;
+                bottom: 24px;
+                left: 38px;
+                display: grid;
+                grid-template-columns: 1fr 150px 1fr;
+            }
+
+            .panel {
+                display: flex;
+                flex-direction: column;
+                overflow: hidden;
+                border: 1px solid var(--line);
+                border-top: 3px solid var(--accent);
+                border-radius: 14px;
+                background: var(--panel);
+            }
+
+            .panel.input {
+                --accent: #f85149;
+            }
+
+            .panel.output {
+                --accent: #3fb950;
+            }
+
+            .panel header {
+                display: flex;
+                gap: 10px;
+                align-items: center;
+                height: 48px;
+                padding: 0 16px;
+                border-bottom: 1px solid var(--line);
+                background: var(--panel-head);
+            }
+
+            .label {
+                font: 700 14px/1 var(--sans);
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+            }
+
+            .input .label {
+                color: var(--red);
+            }
+
+            .output .label {
+                color: var(--green);
+            }
+
+            .chip {
+                padding: 4px 8px;
+                border: 1px solid #2d3646;
+                border-radius: 6px;
+                color: var(--muted);
+                font: 400 12.5px/1 var(--mono);
+            }
+
+            .tokens {
+                margin-left: auto;
+                padding: 6px 10px;
+                border: 1px solid;
+                border-radius: 7px;
+                font: 500 13.5px/1 var(--mono);
+            }
+
+            .input .tokens {
+                border-color: var(--red-border);
+                background: var(--red-bg);
+                color: var(--red);
+            }
+
+            .output .tokens {
+                border-color: var(--green-border);
+                background: var(--green-bg);
+                color: var(--green);
+            }
+
+            pre {
+                flex: 1;
+                padding: 14px 18px;
+                overflow: hidden;
+                color: var(--text);
+                font: 400 14.5px/1.62 var(--mono);
+            }
+
+            .input pre {
+                mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+            }
+
+            .p {
+                color: #6e7f99;
+            }
+
+            .t {
+                color: var(--blue);
+            }
+
+            .a {
+                color: var(--blue-soft);
+            }
+
+            .s {
+                color: #e9d8a6;
+            }
+
+            .c {
+                color: var(--dim);
+                font-style: italic;
+            }
+
+            .h {
+                color: var(--blue);
+                font-weight: 700;
+            }
+
+            .li {
+                color: var(--red);
+            }
+
+            .middle {
+                display: flex;
+                flex-direction: column;
+                gap: 14px;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .savings {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                padding: 10px 14px 9px;
+                border-radius: 14px;
+                background: linear-gradient(180deg, #4ac25a, #2ea043);
+                box-shadow:
+                    0 0 0 1px rgba(86, 211, 100, 0.5),
+                    0 0 28px rgba(63, 185, 80, 0.45);
+                color: #03160a;
+            }
+
+            .savings strong {
+                font: 800 30px/1 var(--sans);
+                letter-spacing: -0.03em;
+            }
+
+            .savings span {
+                margin-top: 4px;
+                font: 700 11px/1 var(--sans);
+                letter-spacing: 0.14em;
+            }
+
+            .extract {
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                align-items: center;
+                padding: 10px 14px 8px;
+                border: 1px solid #2a3343;
+                border-radius: 12px;
+                background: rgba(16, 22, 32, 0.9);
+                color: var(--muted);
+                font: 600 11px/1 var(--sans);
+                letter-spacing: 0.14em;
+            }
+        </style>
+    </head>
+    <body>
+        <div class="frame">
+            <section class="hero">
+                <div class="install">
+                    <span><span class="cmd">npm i</span> markdown-for-agents</span>
+                    <span class="sep"></span>
+                    <span><span class="cmd">pip install</span> markdown-for-agents</span>
+                </div>
+                <h1>markdown-for-agents</h1>
+                <p class="tagline">
+                    <span class="html">HTML</span> to <span class="md">Markdown</span> for AI agents. Fewer tokens, cleaner context.
+                </p>
+            </section>
+
+            <section class="compare">
+                <div class="panel input">
+                    <header>
+                        <span class="label">Input: raw HTML</span>
+                        <span class="chip">docs.github.com</span>
+                        <span class="tokens">138,550 tokens</span>
+                    </header>
+                    <pre><span class="c">&lt;!-- 2,000+ lines of navigation, sidebars &amp; ads --&gt;</span>
+<span class="p">&lt;</span><span class="t">div</span> <span class="a">class</span><span class="p">=</span><span class="s">"position-relative"</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="t">nav</span> <span class="a">aria-label</span><span class="p">=</span><span class="s">"Breadcrumb"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="t">ol</span> <span class="a">class</span><span class="p">=</span><span class="s">"list-style-none"</span><span class="p">&gt;</span>
+      <span class="p">&lt;</span><span class="t">li</span> <span class="a">class</span><span class="p">=</span><span class="s">"breadcrumb-item"</span><span class="p">&gt;</span>
+        <span class="p">&lt;</span><span class="t">a</span> <span class="a">href</span><span class="p">=</span><span class="s">"/en"</span><span class="p">&gt;</span>GitHub Docs<span class="p">&lt;/</span><span class="t">a</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="t">nav</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="t">main</span> <span class="a">id</span><span class="p">=</span><span class="s">"content"</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="t">h1</span><span class="p">&gt;</span>Quickstart for GitHub Copilot<span class="p">&lt;/</span><span class="t">h1</span><span class="p">&gt;</span>
+    <span class="p">&lt;</span><span class="t">p</span><span class="p">&gt;</span>Set up GitHub Copilot and start ...<span class="p">&lt;/</span><span class="t">p</span><span class="p">&gt;</span>
+  <span class="p">&lt;/</span><span class="t">main</span><span class="p">&gt;</span>
+  <span class="p">&lt;</span><span class="t">script</span> <span class="a">data-cookieconsent</span><span class="p">=</span><span class="s">"ignore"</span><span class="p">&gt;</span>...<span class="p">&lt;/</span><span class="t">script</span><span class="p">&gt;</span>
+<span class="p">&lt;/</span><span class="t">div</span><span class="p">&gt;</span></pre>
+                </div>
+
+                <div class="middle">
+                    <div class="savings"><strong>-93.2%</strong><span>TOKENS</span></div>
+                    <div class="extract">
+                        EXTRACT
+                        <svg width="26" height="18" viewBox="0 0 26 18" fill="none" aria-hidden="true">
+                            <path
+                                d="M2 9h21M16 2l7 7-7 7"
+                                stroke="#56d364"
+                                stroke-width="2.6"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </div>
+                </div>
+
+                <div class="panel output">
+                    <header>
+                        <span class="label">Output: Markdown</span>
+                        <span class="tokens">9,364 tokens</span>
+                    </header>
+                    <pre><span class="h"># Quickstart for GitHub Copilot</span>
+
+Set up GitHub Copilot and start writing
+code faster with AI completions.
+
+<span class="h">## Prerequisites</span>
+<span class="li">-</span> A GitHub account
+<span class="li">-</span> An active Copilot subscription
+<span class="li">-</span> VS Code or another supported IDE</pre>
+                </div>
+            </section>
+        </div>
+    </body>
+</html>
