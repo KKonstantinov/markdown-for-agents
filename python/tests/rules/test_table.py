@@ -1,3 +1,5 @@
+import time
+
 from markdown_for_agents import convert
 
 
@@ -38,3 +40,10 @@ class TestTableRules:
         assert "| Only |" in result.markdown
         assert "| --- |" in result.markdown
         assert "| one |" in result.markdown
+
+    def test_converts_a_cell_with_a_long_run_of_spaces_in_linear_time(self):
+        # A backtracking regex over cell text takes seconds on this input.
+        html = f"<table><tr><td><pre>x{' ' * 50_000}y</pre></td></tr></table>"
+        start = time.perf_counter()
+        convert(html)
+        assert time.perf_counter() - start < 0.5

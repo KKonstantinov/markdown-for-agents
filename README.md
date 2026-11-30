@@ -103,7 +103,7 @@ Real-world HTML pages are full of navigation, ads, sidebars, and cookie banners.
 const { markdown } = convert(html, { extract: true });
 ```
 
-This strips `<nav>`, `<header>`, `<footer>`, `<aside>`, `<script>`, `<style>`, ad-related elements, cookie banners, social widgets, and more. See the [Content Extraction guide](docs/extraction.md) for full details.
+This strips `<nav>`, the page-level `<header>`, `<footer>`, `<aside>`, `<script>`, `<style>`, ad-related elements, cookie banners, social widgets, and more. See the [Content Extraction guide](docs/extraction.md) for full details.
 
 ## Middleware
 
@@ -285,17 +285,18 @@ The `minLength` option (default: `10`) controls the minimum block length eligibl
 
 ### Block
 
-| HTML                                              | Markdown                                                  |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| `<h1>`...`<h6>`                                   | `# Heading` (atx) or underline (setext)                   |
-| `<p>`                                             | Paragraph with blank lines                                |
-| `<blockquote>`                                    | `> Quoted text`                                           |
-| `<pre><code>`                                     | Fenced code block with language                           |
-| `<hr>`                                            | `---`                                                     |
-| `<br>`                                            | Trailing double-space line break; a space inside headings |
-| `<ul>`, `<ol>`, `<li>`                            | Lists with nesting and indentation                        |
-| `<table>`                                         | GFM pipe table with separator row                         |
-| `<script>`, `<style>`, `<noscript>`, `<template>` | Stripped                                                  |
+| HTML                                                                             | Markdown                                                          |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `<h1>`...`<h6>`                                                                  | `# Heading` (atx) or underline (setext)                           |
+| `<p>`                                                                            | Paragraph with blank lines                                        |
+| `<blockquote>`                                                                   | `> Quoted text`                                                   |
+| `<pre><code>`                                                                    | Fenced code block with language                                   |
+| `<hr>`                                                                           | `---`                                                             |
+| `<br>`                                                                           | Trailing double-space line break; a space inside headings         |
+| `<ul>`, `<ol>`, `<li>`                                                           | Lists with nesting and indentation                                |
+| `<table>`                                                                        | GFM pipe table with separator row                                 |
+| `<div>`, `<section>`, `<article>`, `<figure>`, `<dl>` and other block containers | Own block with blank lines; one line inside links and table cells |
+| `<script>`, `<style>`, `<noscript>`, `<template>`                                | Stripped                                                          |
 
 ### Inline
 

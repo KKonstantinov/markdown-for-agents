@@ -32,6 +32,27 @@ describe('content extraction', () => {
         expect(markdown).not.toContain('Home'); // nav still stripped
     });
 
+    it.each(['article', 'main', 'section'])('keeps a header inside <%s> but strips the site header', container => {
+        const html = `<header><p>Site banner</p></header><${container}><header><h1>Post title</h1></header><p>Body text.</p></${container}>`;
+        const { markdown } = convert(html, { extract: true });
+
+        expect(markdown).toBe('# Post title\n\nBody text.\n');
+    });
+
+    it('keeps a header nested in wrappers inside <article>', () => {
+        const html = '<article><div class="wrap"><div><header><h1>Post title</h1></header></div></div><p>Body text.</p></article>';
+        const { markdown } = convert(html, { extract: true });
+
+        expect(markdown).toBe('# Post title\n\nBody text.\n');
+    });
+
+    it('strips a header marked role="banner" even inside <main>', () => {
+        const html = '<main><header role="banner"><p>Site banner</p></header><p>Body text.</p></main>';
+        const { markdown } = convert(html, { extract: true });
+
+        expect(markdown).toBe('Body text.\n');
+    });
+
     it('strips elements by class pattern', () => {
         const { markdown } = convert('<p>Keep</p><div class="sidebar-widget">Sidebar</div>', { extract: true });
         expect(markdown).toContain('Keep');

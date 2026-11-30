@@ -171,5 +171,13 @@ describe('inline rules', () => {
             const { markdown } = convert('<a href="https://other.com/page">Link</a>', { baseUrl: 'https://example.com' });
             expect(markdown).toContain('[Link](https://other.com/page)');
         });
+
+        it('converts link text with a long run of spaces in linear time', () => {
+            // A backtracking regex over link text takes seconds on this input.
+            const html = `<a href="/x"><pre>x${' '.repeat(100_000)}y</pre></a>`;
+            const start = performance.now();
+            convert(html);
+            expect(performance.now() - start).toBeLessThan(500);
+        });
     });
 });

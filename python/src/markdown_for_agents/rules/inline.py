@@ -4,7 +4,7 @@ from urllib.parse import urljoin
 
 from .._types import Rule, RuleContext
 from ..dom.nodes import Text
-from .util import longest_run
+from .util import join_lines, longest_run
 
 inline_rules: list[Rule] = [
     Rule(
@@ -94,7 +94,9 @@ def _code_replacement(ctx: RuleContext) -> str | None:
 
 def _a_replacement(ctx: RuleContext) -> str | None:
     href = ctx.node.attribs.get("href", "")
-    content = ctx.convert_children(ctx.node).strip()
+    # Link text cannot span blocks: a link wrapping <div>s or <p>s (a "card")
+    # keeps its text on one line, or the Markdown link breaks.
+    content = join_lines(ctx.convert_children(ctx.node))
     if not content:
         return None
 

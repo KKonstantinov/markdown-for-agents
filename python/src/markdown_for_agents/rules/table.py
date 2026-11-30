@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from .._types import Rule, RuleContext
 from ..dom.nodes import Element, is_tag
+from .util import join_lines
 
 table_rules: list[Rule] = [
     Rule(
@@ -55,7 +56,8 @@ def _tr_replacement(ctx: RuleContext) -> str | None:
 
 
 def _td_replacement(ctx: RuleContext) -> str:
-    content = ctx.convert_children(ctx.node).strip().replace("|", "\\|").replace("\n", " ")
+    # A GFM cell is one line, so line breaks inside it become spaces.
+    content = join_lines(ctx.convert_children(ctx.node)).replace("|", "\\|")
 
     # Add separator between cells (not before the first one)
     parent = ctx.node.parent

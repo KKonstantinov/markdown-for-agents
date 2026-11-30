@@ -38,66 +38,41 @@ export interface WalkerState {
  */
 export function walk(node: Document | Element, state: WalkerState): string {
     const fragments: string[] = [];
+    // Whether the last child that produced output was an element (not text).
+    // Children that produce nothing, such as an empty <span>, are skipped, so
+    // they neither add nor suppress a separator.
+    let lastOutputWasElement = false;
 
     for (let i = 0; i < node.children.length; i++) {
         const child = node.children[i];
 
         if (isText(child)) {
-            fragments.push(processText(child, state));
+            const text = processText(child, state);
+            if (text) {
+                fragments.push(text);
+                lastOutputWasElement = false;
+            }
             continue;
         }
 
         if (isTag(child)) {
-            const element = child;
-            const result = applyRules(element, i, node, state);
-            if (result !== null) {
-                // When two adjacent elements produce content with no whitespace
-                // between them (common in JSX/React output), insert a space to
-                // prevent markdown like [Link1](/a)[Link2](/b).
-                if (result.length > 0 && !state.insidePre && !state.insideTable && needsSeparator(fragments, node, i)) {
-                    fragments.push(' ');
-                }
-                fragments.push(result);
+            const result = applyRules(child, i, node, state);
+            if (!result) continue;
+
+            // When two elements produce content with no whitespace between them
+            // (common in JSX/React output), insert a space to prevent markdown
+            // like [Link1](/a)[Link2](/b). Text between them already carries
+            // its own whitespace, so only element-after-element needs this.
+            const last = fragments.at(-1);
+            if (lastOutputWasElement && last && !/\s$/.test(last) && !state.insidePre && !state.insideTable) {
+                fragments.push(' ');
             }
+            fragments.push(result);
+            lastOutputWasElement = true;
         }
     }
 
     return fragments.join('');
-}
-
-/**
- * Determines whether a whitespace separator should be injected between
- * two adjacent element nodes that produced content with no intervening text node.
- *
- * @param fragments - The markdown fragments accumulated so far.
- * @param parent - The parent node containing the current element.
- * @param currentIndex - The index of the current child within the parent.
- * @returns `true` if a space should be inserted before the current fragment.
- */
-function needsSeparator(fragments: string[], parent: Document | Element, currentIndex: number): boolean {
-    // Nothing accumulated yet — no separator needed
-    if (fragments.length === 0) return false;
-
-    const last = fragments.at(-1);
-    // Last fragment already ends with whitespace — no separator needed
-    if (!last || /\s$/.test(last)) return false;
-
-    // Walk backwards to find the previous sibling — if it's a text node
-    // the whitespace was already handled by processText.
-    for (let j = currentIndex - 1; j >= 0; j--) {
-        const prev = parent.children[j];
-        if (isText(prev)) {
-            // There was a text node between the two elements — whitespace
-            // was already captured by processText
-            return false;
-        }
-        if (isTag(prev)) {
-            // Previous sibling was also an element — we need a separator
-            return true;
-        }
-    }
-
-    return false;
 }
 
 /**

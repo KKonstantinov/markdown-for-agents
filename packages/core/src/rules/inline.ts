@@ -1,6 +1,6 @@
 import type { Text } from 'domhandler';
 import type { Rule } from '../types.js';
-import { longestRun } from './util.js';
+import { joinLines, longestRun } from './util.js';
 
 /**
  * Built-in rules for inline HTML elements.
@@ -59,7 +59,9 @@ export const inlineRules: Rule[] = [
         filter: 'a',
         replacement: ({ node, convertChildren, options }) => {
             const href = node.attribs.href || '';
-            const content = convertChildren(node).trim();
+            // Link text cannot span blocks: a link wrapping <div>s or <p>s (a "card")
+            // keeps its text on one line, or the Markdown link breaks.
+            const content = joinLines(convertChildren(node));
             if (!content) return null;
 
             const resolvedHref =

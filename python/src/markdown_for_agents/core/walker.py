@@ -20,42 +20,42 @@ class WalkerState:
 def walk(node: Document | Element, state: WalkerState) -> str:
     """Depth-first traversal applying matching rules to each element."""
     fragments: list[str] = []
+    # Whether the last child that produced output was an element (not text).
+    # Children that produce nothing, such as an empty <span>, are skipped, so
+    # they neither add nor suppress a separator.
+    last_output_was_element = False
 
     for i, child in enumerate(node.children):
         if is_text(child):
             assert isinstance(child, Text)
-            fragments.append(_process_text(child, state))
+            text = _process_text(child, state)
+            if text:
+                fragments.append(text)
+                last_output_was_element = False
             continue
 
         if is_tag(child):
             assert isinstance(child, Element)
             result = _apply_rules(child, i, node, state)
-            if result is not None:
-                if result and not state.inside_pre and not state.inside_table and _needs_separator(fragments, node, i):
-                    fragments.append(" ")
-                fragments.append(result)
+            if not result:
+                continue
+
+            # When two elements produce content with no whitespace between them
+            # (common in JSX/React output), insert a space to prevent markdown
+            # like [Link1](/a)[Link2](/b). Text between them already carries
+            # its own whitespace, so only element-after-element needs this.
+            if (
+                last_output_was_element
+                and fragments
+                and not fragments[-1][-1:].isspace()
+                and not state.inside_pre
+                and not state.inside_table
+            ):
+                fragments.append(" ")
+            fragments.append(result)
+            last_output_was_element = True
 
     return "".join(fragments)
-
-
-def _needs_separator(fragments: list[str], parent: Document | Element, current_index: int) -> bool:
-    """Check if a whitespace separator should be injected between adjacent elements."""
-    if not fragments:
-        return False
-
-    last = fragments[-1]
-    if not last or last[-1:].isspace():
-        return False
-
-    # Walk backwards to find the previous sibling
-    for j in range(current_index - 1, -1, -1):
-        prev = parent.children[j]
-        if is_text(prev):
-            return False
-        if is_tag(prev):
-            return True
-
-    return False
 
 
 def _process_text(node: Text, state: WalkerState) -> str:
