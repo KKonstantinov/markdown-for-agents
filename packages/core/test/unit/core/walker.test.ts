@@ -127,5 +127,20 @@ describe('walker behavior', () => {
             const { markdown } = convert('<div><a href="/a">A</a><a href="/b">B</a><a href="/c">C</a></div>');
             expect(markdown).toContain('[A](/a) [B](/b) [C](/c)');
         });
+
+        it('inserts space between elements separated by an empty element', () => {
+            const { markdown } = convert('<p><a href="#">Skip</a><span></span><span>All</span></p>');
+            expect(markdown).toBe('[Skip](#) All\n');
+        });
+
+        it('does not insert space when text without whitespace separates elements', () => {
+            const { markdown } = convert('<p><a href="/a">A</a>x<a href="/b">B</a></p>');
+            expect(markdown).toBe('[A](/a)x[B](/b)\n');
+        });
+
+        it('does not insert space after text followed by an empty element', () => {
+            const { markdown } = convert('<p>Text<span></span><strong>bold</strong></p>');
+            expect(markdown).toBe('Text**bold**\n');
+        });
     });
 });

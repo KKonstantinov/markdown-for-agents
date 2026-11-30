@@ -4,6 +4,13 @@ import type { ExtractOptions } from '../types.js';
 import { DEFAULT_STRIP_TAGS, DEFAULT_STRIP_ROLES, DEFAULT_STRIP_CLASSES, DEFAULT_STRIP_IDS } from './selectors.js';
 
 /**
+ * Elements that scope a `<header>` to themselves. Following HTML-AAM, a header
+ * inside one of these belongs to that section (it often holds the article
+ * title) and is not the site-wide banner, so extraction keeps it.
+ */
+const SECTIONING_ELEMENTS = new Set(['article', 'aside', 'main', 'nav', 'section']);
+
+/**
  * Remove non-content elements from a parsed HTML document in-place.
  *
  * Strips elements matching the built-in selectors (nav, ads, sidebars, etc.)
@@ -41,6 +48,7 @@ export function extractContent(document: Document, options?: ExtractOptions): vo
  * @param stripClasses - CSS class substrings or regex patterns to match for removal.
  * @param stripIds - Element ID substrings or regex patterns to match for removal.
  * @param stripHidden - Whether to remove elements hidden from rendering or from the accessibility tree.
+ * @param insideSection - Whether `node` is inside a sectioning element (see {@link SECTIONING_ELEMENTS}).
  */
 function pruneTree(
     node: Document | Element,
@@ -48,7 +56,8 @@ function pruneTree(
     stripRoles: Set<string>,
     stripClasses: (string | RegExp)[],
     stripIds: (string | RegExp)[],
-    stripHidden: boolean
+    stripHidden: boolean,
+    insideSection = false
 ): void {
     const toRemove: ChildNode[] = [];
 
@@ -57,12 +66,12 @@ function pruneTree(
 
         const el = child;
 
-        if (shouldStrip(el, stripTags, stripRoles, stripClasses, stripIds, stripHidden)) {
+        if (shouldStrip(el, stripTags, stripRoles, stripClasses, stripIds, stripHidden, insideSection)) {
             toRemove.push(child);
             continue;
         }
 
-        pruneTree(el, stripTags, stripRoles, stripClasses, stripIds, stripHidden);
+        pruneTree(el, stripTags, stripRoles, stripClasses, stripIds, stripHidden, insideSection || SECTIONING_ELEMENTS.has(el.name));
     }
 
     for (const child of toRemove) {
@@ -85,6 +94,7 @@ function pruneTree(
  * @param stripClasses - CSS class substrings or regex patterns to match.
  * @param stripIds - Element ID substrings or regex patterns to match.
  * @param stripHidden - Whether hidden elements match.
+ * @param insideSection - Whether `el` is inside a sectioning element, where a `<header>` is kept.
  * @returns `true` if the element matches any strip criterion.
  */
 function shouldStrip(
@@ -93,9 +103,11 @@ function shouldStrip(
     stripRoles: Set<string>,
     stripClasses: (string | RegExp)[],
     stripIds: (string | RegExp)[],
-    stripHidden: boolean
+    stripHidden: boolean,
+    insideSection: boolean
 ): boolean {
-    if (stripTags.has(el.name)) return true;
+    const sectionHeader = el.name === 'header' && insideSection;
+    if (stripTags.has(el.name) && !sectionHeader) return true;
 
     if (stripHidden && isHidden(el)) return true;
 

@@ -56,7 +56,9 @@ export const tableRules: Rule[] = [
             const content = convertChildren(node)
                 .trim()
                 .replaceAll('|', String.raw`\|`)
-                .replaceAll('\n', ' ');
+                // A GFM cell is one line: each line break (and the indentation or
+                // blank lines around it) becomes a single space.
+                .replaceAll(/\s*\n\s*/g, ' ');
 
             // Add separator between cells (not before the first one)
             const prevSiblings = node.parent?.children.slice(0, siblingIndex) ?? [];

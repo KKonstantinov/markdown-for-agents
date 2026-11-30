@@ -11,6 +11,47 @@ import { getTextContent, longestRun } from './util.js';
 const BARE_LANG_CLASSES = new Set(['mermaid']);
 
 /**
+ * Block-level elements with no Markdown syntax of their own. Their content
+ * still has to start a new block: `<div>A</div><div>B</div>` is two blocks,
+ * not the single line `A B`.
+ */
+const BLOCK_CONTAINERS = [
+    'div',
+    'section',
+    'article',
+    'main',
+    'header',
+    'footer',
+    'aside',
+    'nav',
+    'figure',
+    'figcaption',
+    'details',
+    'summary',
+    'dl',
+    'dt',
+    'dd',
+    'address',
+    'fieldset',
+    'legend',
+    'form',
+    'hgroup',
+    'search'
+];
+
+/**
+ * Trim a block's content without losing the indentation of its first line.
+ *
+ * Leading whitespace that contains a newline was produced by a nested block,
+ * such as a nested list whose lines are indented, so the indentation after the
+ * last newline is kept. Leading whitespace without a newline is collapsed
+ * inline whitespace and is dropped.
+ */
+function trimBlock(content: string): string {
+    return content.replace(/^\s+/, lead => (lead.includes('\n') ? lead.slice(lead.lastIndexOf('\n') + 1) : '')).trimEnd();
+}
+
+/**
  * Detect the language identifier for a `<pre>` code block.
  *
  * Resolution order:
@@ -121,6 +162,16 @@ export const blockRules: Rule[] = [
     {
         filter: ['head', 'title', 'meta', 'link', 'base'],
         replacement: () => null,
+        priority: 0
+    },
+
+    {
+        filter: BLOCK_CONTAINERS,
+        replacement: ({ convertChildren, node }) => {
+            const content = trimBlock(convertChildren(node));
+            if (!content) return null;
+            return `\n\n${content}\n\n`;
+        },
         priority: 0
     }
 ];

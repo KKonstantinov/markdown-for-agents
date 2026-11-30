@@ -83,7 +83,8 @@ Real-world pages are full of boilerplate. Enable extraction to get just the main
 const { markdown } = convert(html, { extract: true });
 ```
 
-This strips `<nav>`, `<header>`, `<footer>`, `<aside>`, ads, cookie banners, social widgets, and more - typically saving **80%+ tokens**.
+This strips `<nav>`, the page-level `<header>`, `<footer>`, `<aside>`, ads, cookie banners, social widgets, and more - typically saving
+**80%+ tokens**.
 
 ### Middleware
 

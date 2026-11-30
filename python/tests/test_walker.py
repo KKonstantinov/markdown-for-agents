@@ -109,3 +109,15 @@ class TestAdjacentElementSpacing:
     def test_handles_multiple_adjacent_elements(self):
         result = convert('<div><a href="/a">A</a><a href="/b">B</a><a href="/c">C</a></div>')
         assert "[A](/a) [B](/b) [C](/c)" in result.markdown
+
+    def test_inserts_space_between_elements_separated_by_an_empty_element(self):
+        result = convert('<p><a href="#">Skip</a><span></span><span>All</span></p>')
+        assert result.markdown == "[Skip](#) All\n"
+
+    def test_no_space_when_text_without_whitespace_separates_elements(self):
+        result = convert('<p><a href="/a">A</a>x<a href="/b">B</a></p>')
+        assert result.markdown == "[A](/a)x[B](/b)\n"
+
+    def test_no_space_after_text_followed_by_an_empty_element(self):
+        result = convert("<p>Text<span></span><strong>bold</strong></p>")
+        assert result.markdown == "Text**bold**\n"

@@ -9,6 +9,11 @@ if TYPE_CHECKING:
     from .._types import ExtractOptions
 from .selectors import DEFAULT_STRIP_CLASSES, DEFAULT_STRIP_IDS, DEFAULT_STRIP_ROLES, DEFAULT_STRIP_TAGS
 
+# Elements that scope a <header> to themselves. Following HTML-AAM, a header
+# inside one of these belongs to that section (it often holds the article
+# title) and is not the site-wide banner, so extraction keeps it.
+_SECTIONING_ELEMENTS = frozenset({"article", "aside", "main", "nav", "section"})
+
 
 def extract_content(document: Document, options: ExtractOptions | None = None) -> None:
     """Remove non-content elements from a parsed HTML document in-place."""
@@ -46,6 +51,7 @@ def _prune_tree(
     strip_classes: list[str | re.Pattern[str]],
     strip_ids: list[str | re.Pattern[str]],
     strip_hidden: bool,
+    inside_section: bool = False,
 ) -> None:
     """Recursively walk the DOM tree and remove elements matching strip criteria."""
     to_remove: list[Element] = []
@@ -55,11 +61,19 @@ def _prune_tree(
             continue
         assert isinstance(child, Element)
 
-        if _should_strip(child, strip_tags, strip_roles, strip_classes, strip_ids, strip_hidden):
+        if _should_strip(child, strip_tags, strip_roles, strip_classes, strip_ids, strip_hidden, inside_section):
             to_remove.append(child)
             continue
 
-        _prune_tree(child, strip_tags, strip_roles, strip_classes, strip_ids, strip_hidden)
+        _prune_tree(
+            child,
+            strip_tags,
+            strip_roles,
+            strip_classes,
+            strip_ids,
+            strip_hidden,
+            inside_section or child.name in _SECTIONING_ELEMENTS,
+        )
 
     for child in to_remove:
         if child in node.children:
@@ -74,9 +88,11 @@ def _should_strip(
     strip_classes: list[str | re.Pattern[str]],
     strip_ids: list[str | re.Pattern[str]],
     strip_hidden: bool,
+    inside_section: bool,
 ) -> bool:
     """Determine whether an element should be stripped from the DOM tree."""
-    if el.name in strip_tags:
+    section_header = el.name == "header" and inside_section
+    if el.name in strip_tags and not section_header:
         return True
 
     if strip_hidden and _is_hidden(el):

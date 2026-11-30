@@ -96,7 +96,7 @@ TypeScript types exported from `markdown-for-agents`: `ConvertOptions`, `Convert
 
 `extract: true` removes:
 
-- **Tags:** `nav`, `header`, `footer`, `aside`, `script`, `style`, `noscript`, `template`, `iframe`, `svg`, `form`
+- **Tags:** `nav`, `header` (page-level only; a `header` inside `article`, `main` or `section` is kept), `footer`, `aside`, `script`, `style`, `noscript`, `template`, `iframe`, `svg`, `form`
 - **Hidden:** any `hidden` attribute, `aria-hidden="true"`
 - **Roles:** `navigation`, `banner`, `contentinfo`, `complementary`, `search`, `menu`, `menubar`
 - **Classes** (case-insensitive, matched at a word start): ad/ads, sidebar, widget, cookie, popup, modal, breadcrumb, footnote, share, social, newsletter, comment, related, cta, call-to-action, author-bio/card, avatar, pagination, pager, prev-next, post-nav, article-nav, back-link

@@ -40,6 +40,54 @@ class TestParagraphs:
         assert convert("<p>One</p><p>Two</p>").markdown == "One\n\nTwo\n"
 
 
+class TestGenericBlockContainers:
+    @pytest.mark.parametrize(
+        "tag",
+        [
+            "div",
+            "section",
+            "article",
+            "main",
+            "header",
+            "footer",
+            "aside",
+            "nav",
+            "figure",
+            "figcaption",
+            "details",
+            "summary",
+            "dl",
+            "dt",
+            "dd",
+            "address",
+            "fieldset",
+            "legend",
+            "form",
+            "hgroup",
+            "search",
+        ],
+    )
+    def test_separates_sibling_blocks_into_paragraphs(self, tag):
+        assert convert(f"<{tag}>One</{tag}><{tag}>Two</{tag}>").markdown == "One\n\nTwo\n"
+
+    def test_separates_a_block_from_inline_content_before_it(self):
+        assert convert("<span>Price</span><div>In stock</div>").markdown == "Price\n\nIn stock\n"
+
+    def test_keeps_blocks_inside_a_table_cell_on_one_line(self):
+        result = convert("<table><thead><tr><th><div>One</div><div>Two</div></th></tr></thead></table>")
+        assert "| One Two |" in result.markdown
+
+    def test_keeps_a_link_that_wraps_blocks_on_one_line(self):
+        assert convert('<a href="/post"><div>Title</div><div>Summary</div></a>').markdown == "[Title Summary](/post)\n"
+
+    def test_renders_blocks_inside_a_list_item_as_indented_paragraphs(self):
+        assert convert("<ul><li><div>One</div><div>Two</div></li></ul>").markdown == "- One\n\n  Two\n"
+
+    def test_keeps_the_indentation_of_a_nested_list_wrapped_in_a_block(self):
+        html = "<ul><li>P<div><ul><li>a</li><li>b</li></ul></div></li></ul>"
+        assert convert(html).markdown == "- P\n\n    - a\n    - b\n"
+
+
 class TestBlockquotes:
     def test_converts_blockquotes(self):
         result = convert("<blockquote><p>Quote</p></blockquote>")

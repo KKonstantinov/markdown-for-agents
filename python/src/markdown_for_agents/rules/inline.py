@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from urllib.parse import urljoin
 
 from .._types import Rule, RuleContext
@@ -94,7 +95,9 @@ def _code_replacement(ctx: RuleContext) -> str | None:
 
 def _a_replacement(ctx: RuleContext) -> str | None:
     href = ctx.node.attribs.get("href", "")
-    content = ctx.convert_children(ctx.node).strip()
+    # Link text cannot span blocks: a link wrapping <div>s or <p>s (a "card")
+    # keeps its text on one line, or the Markdown link breaks.
+    content = re.sub(r"\s*\n\s*", " ", ctx.convert_children(ctx.node).strip())
     if not content:
         return None
 

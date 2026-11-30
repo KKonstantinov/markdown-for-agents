@@ -59,7 +59,11 @@ export const inlineRules: Rule[] = [
         filter: 'a',
         replacement: ({ node, convertChildren, options }) => {
             const href = node.attribs.href || '';
-            const content = convertChildren(node).trim();
+            // Link text cannot span blocks: a link wrapping <div>s or <p>s (a "card")
+            // keeps its text on one line, or the Markdown link breaks.
+            const content = convertChildren(node)
+                .trim()
+                .replaceAll(/\s*\n\s*/g, ' ');
             if (!content) return null;
 
             const resolvedHref =

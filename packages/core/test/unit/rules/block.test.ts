@@ -45,6 +45,55 @@ describe('block rules', () => {
         });
     });
 
+    describe('generic block containers', () => {
+        it.each([
+            'div',
+            'section',
+            'article',
+            'main',
+            'header',
+            'footer',
+            'aside',
+            'nav',
+            'figure',
+            'figcaption',
+            'details',
+            'summary',
+            'dl',
+            'dt',
+            'dd',
+            'address',
+            'fieldset',
+            'legend',
+            'form',
+            'hgroup',
+            'search'
+        ])('separates sibling <%s> elements into paragraphs', tag => {
+            expect(convert(`<${tag}>One</${tag}><${tag}>Two</${tag}>`).markdown).toBe('One\n\nTwo\n');
+        });
+
+        it('separates a block from inline content before it', () => {
+            expect(convert('<span>Price</span><div>In stock</div>').markdown).toBe('Price\n\nIn stock\n');
+        });
+
+        it('keeps blocks inside a table cell on one line', () => {
+            const { markdown } = convert('<table><thead><tr><th><div>One</div><div>Two</div></th></tr></thead></table>');
+            expect(markdown).toContain('| One Two |');
+        });
+
+        it('keeps a link that wraps blocks on one line', () => {
+            expect(convert('<a href="/post"><div>Title</div><div>Summary</div></a>').markdown).toBe('[Title Summary](/post)\n');
+        });
+
+        it('renders blocks inside a list item as indented paragraphs', () => {
+            expect(convert('<ul><li><div>One</div><div>Two</div></li></ul>').markdown).toBe('- One\n\n  Two\n');
+        });
+
+        it('keeps the indentation of a nested list wrapped in a block', () => {
+            expect(convert('<ul><li>P<div><ul><li>a</li><li>b</li></ul></div></li></ul>').markdown).toBe('- P\n\n    - a\n    - b\n');
+        });
+    });
+
     describe('blockquotes', () => {
         it('converts blockquotes', () => {
             const { markdown } = convert('<blockquote><p>Quote</p></blockquote>');

@@ -1,3 +1,5 @@
+import pytest
+
 from markdown_for_agents import ExtractOptions, convert
 
 
@@ -23,6 +25,31 @@ class TestContentExtraction:
 
         assert "Site Header" in result.markdown
         assert "Home" not in result.markdown  # nav still stripped
+
+    @pytest.mark.parametrize("container", ["article", "main", "section"])
+    def test_keeps_a_header_inside_a_section_but_strips_the_site_header(self, container):
+        html = (
+            f"<header><p>Site banner</p></header><{container}><header><h1>Post title</h1></header>"
+            f"<p>Body text.</p></{container}>"
+        )
+        result = convert(html, extract=True)
+
+        assert result.markdown == "# Post title\n\nBody text.\n"
+
+    def test_keeps_a_header_nested_in_wrappers_inside_article(self):
+        html = (
+            '<article><div class="wrap"><div><header><h1>Post title</h1></header></div></div>'
+            "<p>Body text.</p></article>"
+        )
+        result = convert(html, extract=True)
+
+        assert result.markdown == "# Post title\n\nBody text.\n"
+
+    def test_strips_a_header_marked_role_banner_even_inside_main(self):
+        html = '<main><header role="banner"><p>Site banner</p></header><p>Body text.</p></main>'
+        result = convert(html, extract=True)
+
+        assert result.markdown == "Body text.\n"
 
     def test_strips_by_class_pattern(self):
         result = convert('<p>Keep</p><div class="sidebar-widget">Sidebar</div>', extract=True)

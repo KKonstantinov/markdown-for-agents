@@ -8,6 +8,48 @@ from .util import get_text_content, longest_run
 
 _BARE_LANG_CLASSES = frozenset({"mermaid"})
 
+# Block-level elements with no Markdown syntax of their own. Their content still
+# has to start a new block: <div>A</div><div>B</div> is two blocks, not "A B".
+_BLOCK_CONTAINERS = [
+    "div",
+    "section",
+    "article",
+    "main",
+    "header",
+    "footer",
+    "aside",
+    "nav",
+    "figure",
+    "figcaption",
+    "details",
+    "summary",
+    "dl",
+    "dt",
+    "dd",
+    "address",
+    "fieldset",
+    "legend",
+    "form",
+    "hgroup",
+    "search",
+]
+
+
+def _trim_block(content: str) -> str:
+    """Trim a block's content without losing the indentation of its first line.
+
+    Leading whitespace that contains a newline was produced by a nested block,
+    such as a nested list whose lines are indented, so the indentation after the
+    last newline is kept. Leading whitespace without a newline is collapsed
+    inline whitespace and is dropped.
+    """
+    match = re.match(r"\s+", content)
+    if match:
+        lead = match.group(0)
+        indent = lead[lead.rfind("\n") + 1 :] if "\n" in lead else ""
+        content = indent + content[match.end() :]
+    return content.rstrip()
+
 
 def _detect_language(node: Element) -> str:
     """Detect the language identifier for a <pre> code block."""
@@ -79,6 +121,11 @@ block_rules: list[Rule] = [
         replacement=lambda ctx: None,
         priority=0,
     ),
+    Rule(
+        filter=_BLOCK_CONTAINERS,
+        replacement=lambda ctx: _block_container_replacement(ctx),
+        priority=0,
+    ),
 ]
 
 
@@ -97,6 +144,13 @@ def _heading_replacement(ctx: RuleContext) -> str | None:
 
 def _p_replacement(ctx: RuleContext) -> str | None:
     content = ctx.convert_children(ctx.node).strip()
+    if not content:
+        return None
+    return f"\n\n{content}\n\n"
+
+
+def _block_container_replacement(ctx: RuleContext) -> str | None:
+    content = _trim_block(ctx.convert_children(ctx.node))
     if not content:
         return None
     return f"\n\n{content}\n\n"
