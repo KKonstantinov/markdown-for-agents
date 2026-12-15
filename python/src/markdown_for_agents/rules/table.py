@@ -11,6 +11,11 @@ table_rules: list[Rule] = [
         priority=0,
     ),
     Rule(
+        filter="caption",
+        replacement=lambda ctx: _caption_replacement(ctx),
+        priority=0,
+    ),
+    Rule(
         filter=["thead", "tbody", "tfoot"],
         replacement=lambda ctx: ctx.convert_children(ctx.node),
         priority=0,
@@ -29,6 +34,14 @@ table_rules: list[Rule] = [
 
 
 def _table_replacement(ctx: RuleContext) -> str | None:
+    content = ctx.convert_children(ctx.node).strip()
+    if not content:
+        return None
+    return f"\n\n{content}\n\n"
+
+
+def _caption_replacement(ctx: RuleContext) -> str | None:
+    # A caption is not a row, so it goes above the table as its own paragraph.
     content = ctx.convert_children(ctx.node).strip()
     if not content:
         return None
