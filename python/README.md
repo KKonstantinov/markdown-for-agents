@@ -326,7 +326,7 @@ Only explicitly set fields are included. Set a field to `False` to signal denial
 | `<hr>`                                                                           | `---`                                                             |
 | `<br>`                                                                           | Trailing double-space line break; a space inside headings         |
 | `<ul>`, `<ol>`, `<li>`                                                           | Lists with nesting and indentation                                |
-| `<table>`                                                                        | GFM pipe table with separator row                                 |
+| `<table>`                                                                        | GFM pipe table with separator row, caption as a paragraph above   |
 | `<div>`, `<section>`, `<article>`, `<figure>`, `<dl>` and other block containers | Own block with blank lines; one line inside links and table cells |
 | `<script>`, `<style>`, `<noscript>`, `<template>`                                | Stripped                                                          |
 
