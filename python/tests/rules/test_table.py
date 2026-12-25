@@ -41,6 +41,23 @@ class TestTableRules:
         assert "| --- |" in result.markdown
         assert "| one |" in result.markdown
 
+    def test_puts_a_caption_above_the_table_not_in_the_header_row(self):
+        result = convert(
+            "<table><caption>Stock</caption><thead><tr><th>Item</th><th>Qty</th></tr></thead>"
+            "<tbody><tr><td>Pen</td><td>2</td></tr></tbody></table>"
+        )
+        assert result.markdown == "Stock\n\n| Item | Qty |\n| --- | --- |\n| Pen | 2 |\n"
+
+    def test_keeps_inline_formatting_in_a_caption_and_skips_an_empty_one(self):
+        formatted = convert("<table><caption><b>Stock</b> list</caption><tr><td>Pen</td><td>2</td></tr></table>")
+        assert "**Stock** list\n\n| Pen | 2 |" in formatted.markdown
+
+        empty = convert(
+            "<table><caption> </caption><thead><tr><th>Item</th></tr></thead>"
+            "<tbody><tr><td>Pen</td></tr></tbody></table>"
+        )
+        assert empty.markdown == "| Item |\n| --- |\n| Pen |\n"
+
     def test_converts_a_cell_with_a_long_run_of_spaces_in_linear_time(self):
         # A backtracking regex over cell text takes seconds on this input.
         html = f"<table><tr><td><pre>x{' ' * 50_000}y</pre></td></tr></table>"

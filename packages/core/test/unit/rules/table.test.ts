@@ -50,6 +50,23 @@ describe('table rules', () => {
         expect(markdown).toContain('| one |');
     });
 
+    it('puts a caption above the table, not in the header row', () => {
+        const { markdown } = convert(
+            '<table><caption>Stock</caption><thead><tr><th>Item</th><th>Qty</th></tr></thead><tbody><tr><td>Pen</td><td>2</td></tr></tbody></table>'
+        );
+        expect(markdown).toBe('Stock\n\n| Item | Qty |\n| --- | --- |\n| Pen | 2 |\n');
+    });
+
+    it('keeps inline formatting in a caption and skips an empty one', () => {
+        const formatted = convert('<table><caption><b>Stock</b> list</caption><tr><td>Pen</td><td>2</td></tr></table>');
+        expect(formatted.markdown).toContain('**Stock** list\n\n| Pen | 2 |');
+
+        const empty = convert(
+            '<table><caption> </caption><thead><tr><th>Item</th></tr></thead><tbody><tr><td>Pen</td></tr></tbody></table>'
+        );
+        expect(empty.markdown).toBe('| Item |\n| --- |\n| Pen |\n');
+    });
+
     it('converts a cell with a long run of spaces in linear time', () => {
         // A backtracking regex over cell text takes seconds on this input.
         const html = `<table><tr><td><pre>x${' '.repeat(100_000)}y</pre></td></tr></table>`;

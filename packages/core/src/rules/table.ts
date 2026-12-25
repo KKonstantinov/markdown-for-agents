@@ -8,12 +8,24 @@ import { joinLines } from './util.js';
  * Converts `<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<tr>`, `<th>`, and `<td>`
  * into GitHub-Flavored Markdown (GFM) pipe tables. Automatically generates a
  * separator row (`| --- | --- |`) after the header row in `<thead>`.
- * Pipe characters inside cell content are escaped.
+ * Pipe characters inside cell content are escaped. A `<caption>` becomes a
+ * paragraph above the table.
  */
 export const tableRules: Rule[] = [
     {
         filter: 'table',
         replacement: ({ convertChildren, node }) => {
+            const content = convertChildren(node).trim();
+            if (!content) return null;
+            return `\n\n${content}\n\n`;
+        },
+        priority: 0
+    },
+
+    {
+        filter: 'caption',
+        replacement: ({ convertChildren, node }) => {
+            // A caption is not a row, so it goes above the table as its own paragraph.
             const content = convertChildren(node).trim();
             if (!content) return null;
             return `\n\n${content}\n\n`;
